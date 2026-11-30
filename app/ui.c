@@ -1604,9 +1604,14 @@ void ui_init(void)
     memset(&ui, 0, sizeof ui);
     ui.touched = -1;
     lcd_fill(0, 0, 240, 240, K_BG);
+    /* Shorelines: on an FM-1 it waits for PLAY (AMB-1 grew from power-on); in the browser, Switch on is the press */
+#ifdef __EMSCRIPTEN__
     if (!en_playing)
-        en_play(1);                              /* it grows from the start */
+        en_play(1);
     sp_tp.playing = 1;
+#else
+    sp_tp.playing = en_playing;
+#endif
     sp_tp.play_t = plat_ms();
 }
 

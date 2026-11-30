@@ -1,4 +1,7 @@
 # the pieces: PRESETS picks one, each remembers its settings, SAVE held resets one, all saved
+# Shorelines: an FM-1 waits for PLAY at power-on
+tap PLAY
+wait 50
 wait 500
 expect piece 0
 # Sea Glass's pad down (the Pad page: ENV)

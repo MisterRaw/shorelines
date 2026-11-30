@@ -1,4 +1,7 @@
 # the screen reader (fm1-reader, announce.c): a reader listens, and each page, knob, help card, button and
+# Shorelines: an FM-1 waits for PLAY at power-on
+tap PLAY
+wait 50
 # Shorelines: the first piece is Sea Glass; this test was written for Saltmarsh (AMB-1's Garden), the third
 spin PRESET 1
 wait 100

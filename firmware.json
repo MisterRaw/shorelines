@@ -7,7 +7,10 @@
   "tagline": "Generative ambient music on the shore and in the rock pools",
   "description": "Shorelines turns the M-VAVE FM-1 into a generative ambient piece for a place: AMB-1's breathing pads, bells on tape loops of unequal length and gliding bass, with curlews calling over the waves and the wind on the shore, or tuned drips and a trickling stream in the rock pools. Nothing is on the beat: the birds, the sea and the water keep their own time.",
   "tags": ["ambient", "generative", "experimental"],
-  "screenshot": "docs/img/screen-garden.png",
+  "install": "https://misterraw.github.io/shorelines/install/",
+  "site": "https://misterraw.github.io/shorelines/",
+  "source": "https://github.com/MisterRaw/shorelines",
+  "screenshot": "docs/img/screen-shorelines.png",
   "hardware": {
     "models": ["FM-1"],
     "flash": ["856014", "B36014"],

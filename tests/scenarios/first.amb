@@ -1,4 +1,7 @@
 # a first look and listen: it grows from power-on; the pages; a minute of the garden
+# Shorelines: an FM-1 waits for PLAY at power-on
+tap PLAY
+wait 50
 # Shorelines: the first piece is Sea Glass; this test was written for Saltmarsh (AMB-1's Garden), the third
 spin PRESET 1
 wait 100
