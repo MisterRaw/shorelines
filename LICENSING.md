@@ -1,13 +1,16 @@
-# AMB-1 licensing
+# Shorelines licensing
 
-AMB-1 is free software under the **Mozilla Public License 2.0** (`MPL-2.0`, full text in `LICENSE`), file by file.
-If you change one of its files and share the result, share that file's source under the MPL. It is built on
-[fm1-base](https://github.com/charlesvestal/fm1-base) and [felucca-bsp](https://github.com/hugelton/felucca-bsp)
-(`base/`, a git submodule), both MPL-2.0.
+Shorelines is free software. As a whole it is distributed under the **GNU General Public License, version 3 only**
+(`GPL-3.0-only`, full text in `COPYING`).
 
-Until 0.9, AMB-1 was GPL-3.0-only, built on Felucca's platform layer. That code is gone from this tree: the platform
-is fm1-base's now, and AMB-1's own code (the engine, the UI, the pieces) is relicensed by its author. AMB-1 0.9 and
-earlier stay under the GPL.
+It is a fork of AMB-1 by Charles Vestal, which is under the **Mozilla Public License 2.0** (`MPL-2.0`, full text in
+`LICENSE`), file by file. The files that came from AMB-1 keep their MPL-2.0 notices, including the ones Shorelines
+changes (`app/app.c`, `app/ui.c`, `app/project.c`, `app/host.c`, `app/dsp/amb.c` and `amb.h`, the tests); the MPL
+allows them to be part of a larger work under the GPL. The files Shorelines adds are GPL-3.0-only:
+
+| What | Author | Licence |
+| --- | --- | --- |
+| `app/dsp/curlew.h` (the curlews; the syrinx after the WHSTL model of [JIANT FM](https://github.com/juanjiant-bit/JIANT) by Juan Jiant, written anew), `sea.h` (the waves), `wind.h`, `pools.h` (the drips and the stream), `app/site/` | Alan Raw | GPL-3.0-only |
 
 ## Where the code comes from
 

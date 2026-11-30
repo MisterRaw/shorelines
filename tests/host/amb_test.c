@@ -310,6 +310,18 @@ int main(void)
     run(1.0f);
     CHECK(peak < 0.01f, "quiet after stopping (%f)", (double)peak);
     CHECK(midi_count > 50u, "MIDI out (%u)", midi_count);
+    /* Shorelines: in the Pools too (the stream, the wind): playing a while, then stopped, they die away */
+    en_set(P_PLACE, 1);
+    en_set(P_STREAM, 100);
+    en_set(P_WIND, 100);
+    en_play(1);
+    run(20.0f);
+    en_play(0);
+    run(40.0f);
+    peak = 0.0f;
+    run(1.0f);
+    CHECK(peak < 0.01f, "the Pools quiet after stopping (%f)", (double)peak);
+    CHECK(en_gust == 0.0f, "the wind's streaks gone after stopping (%f)", (double)en_gust);
 
     printf(fails ? "amb: %d FAILED\n" : "amb: ok\n", fails);
     return fails != 0;

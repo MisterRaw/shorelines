@@ -31,7 +31,7 @@ static dripper_t drip[NDRIP];
 static const float DRIP_PERIOD[NDRIP] = {3.3f, 4.5f, 6.1f, 9.4f};
 static const float DRIP_PAN[NDRIP] = {-0.6f, 0.25f, 0.65f, -0.2f};
 static float stream_left;
-static float st_lo, st_bp, st_mod, st_mod_t;
+static float st_lo, st_bp, st_mod, st_mod_t, st_on;   /* st_on: the trickle comes and goes with play */
 
 static drop_t *drop_fire(float note, float level, float pan, float len, float chirp, float rev)
 {
@@ -107,7 +107,7 @@ static void pools_init(void)
         drip[i].pan = DRIP_PAN[i];
     }
     stream_left = 0.0f;
-    st_lo = st_bp = 0.0f;
+    st_lo = st_bp = st_on = 0.0f;
     st_mod = st_mod_t = 0.5f;
 }
 
@@ -115,6 +115,9 @@ static void pools_control(uint32_t n)           /* once a chunk: the drippers, t
 {
     int i;
     const float dt = (float)n * (1.0f / EN_SR), on = pools_x;
+    st_on += ((en_playing ? 1.0f : 0.0f) - st_on) * fm_minf(dt * 0.4f, 1.0f);   /* the trickle fades with stop (~3 s) */
+    if (!en_playing && st_on < 1e-4f)
+        st_on = 0.0f;
     if (!en_playing || en_frozen || on <= 0.01f)
         return;
     if (drips_vol > 0.0f)
@@ -187,8 +190,8 @@ static void render_pools(uint32_t n)
     }
     if (on <= 0.001f)
         return;
-    if (stream_vol > 0.0f) {
-        const float sg = stream_vol * on * 0.7f * st_mod;
+    if (stream_vol > 0.0f && st_on > 0.0f) {
+        const float sg = stream_vol * on * 0.7f * st_mod * st_on;
         for (j = 0; j < n; j++) {
             float b = sea_noise(), hp;
             /* the trickle's band: moving water, ~500 Hz .. 1.2 kHz */

@@ -290,7 +290,8 @@ const char *en_chord_name(const int *pcs, int n, char *buf)
 }
 
 /* ------------------------------------------------------------ commands --- */
-enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_PLAYNOTE };
+enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_PLAYNOTE, C_HUSH };
+static int hushing;                               /* Shorelines, the hush (below): 0 no, 1 fading, 2 clearing */
 #define QN 64u
 static uint32_t q[QN];
 static volatile uint32_t q_w, q_r;
@@ -312,6 +313,7 @@ void en_seed(uint32_t s) { post(C_SEED, 0, (int)(s & 0xFFFFu)); }
 void en_panic(void) { post(C_PANIC, 0, 0); }
 void en_clock(int msg) { post(C_CLOCK, msg, 0); }
 void en_regrow(void) { post(C_REGROW, 0, 0); }
+void en_hush(void) { post(C_HUSH, 0, 0); }
 
 /* -------------------------------------------------------------- state --- */
 volatile uint8_t en_playing, en_frozen, en_ext;
@@ -1513,6 +1515,7 @@ static void drain(void)
             break;
         case C_PANIC: quiet(); break;
         case C_REGROW: regrow(); break;
+        case C_HUSH: hushing = 1; break;
         case C_PLAYNOTE: {                       /* Shorelines: a key from MIDI in, on the bells, kept in the scale */
             int m = a, k;
             for (k = 0; k < 7; k++) {           /* the nearest note of the scale, at or below, then above */
@@ -1865,6 +1868,50 @@ static void render_drums(uint32_t n)
     render_hat(&drum[2], n, g * 0.14f, 1.0f, 0.7f);   /* open: a little left */
 }
 
+/* Shorelines: the hush (PLAY held). The output fades in half a second; then, a slice a chunk (no long stall in the
+ * interrupt), the echo, the tape loop and the plate are cleared, the voices and the nature stopped; then it is ready */
+static float hush_g = 1.0f;
+static uint32_t hush_at;
+static void hush_step(uint32_t n)
+{
+    uint32_t k, e;
+    int i;
+    if (hushing == 1) {
+        hush_g -= (float)n * (1.0f / (0.5f * EN_SR));
+        if (hush_g <= 0.0f) {
+            hush_g = 0.0f;
+            hushing = 2;
+            hush_at = 0;
+        }
+        return;
+    }
+    e = hush_at + 8192u;                          /* a slice of every buffer */
+    for (k = hush_at; k < e && k < TAPE_N; k++)
+        tape[k] = 0;
+    for (k = hush_at; k < e && k < PLEX_N; k++)
+        plex[k] = 0;
+    for (k = hush_at; k < e && k < DL_TOTAL; k++)
+        pl_buf[k] = 0.0f;
+    hush_at = e;
+    if (hush_at < TAPE_N || hush_at < DL_TOTAL)
+        return;
+    quiet();
+    pad_gain = 0.0f;                              /* (else the pad, still breathing out, swells back) */
+    surge = 0.0f;
+    tape_lp = tape_hp = tape_p1 = tape_p2 = plex_lp = plex_lp2 = 0.0f;
+    for (i = 0; i < NWAVE; i++)
+        wave[i].on = 0, wave[i].l1 = wave[i].l2 = wave[i].r1 = wave[i].r2 = 0.0f;
+    for (i = 0; i < NBIRD; i++)
+        cur[i].on = cur[i].called = 0, cur[i].r = cur[i].rt = cur[i].lp = 0.0f;
+    ans_n = 0;
+    for (i = 0; i < NDROP; i++)
+        drop[i].on = 0;
+    bed_amp = wind_on = st_on = 0.0f;
+    bed_l = bed_r = bed_l2 = bed_r2 = 0.0f;
+    hushing = 0;
+    hush_g = 1.0f;
+}
+
 /* Shorelines: the stems. Each layer group is what it added to the dry mix (taken as the difference after each), at
  * the master's scale, softly limited as the master is */
 volatile int en_stems_on;
@@ -1919,13 +1966,24 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         stem_take(n, gain, 5, 1);                /* 8: the curlews */
     for (j = 0; j < n; j++) {
         float wl, wr, l, r, el, er, xl, xr;
+        if (hushing == 2) {                      /* clearing: the echoes and the plate untouched, silence out */
+            out[2 * j] = out[2 * j + 1] = 0;
+            continue;
+        }
         echoes(esend[j] * eg, &el, &er, &xl, &xr);
         reverb((rsend[j] * rg + (el + er + xl + xr) * 0.35f * rev_send) * 0.8f, &wl, &wr);
         l = (mixl[j] + 0.75f * el + 0.3f * xl + 1.3f * wl) * 0.36f * gain;
         r = (mixr[j] + 0.75f * er + 0.3f * xr + 1.3f * wr) * 0.36f * gain;
+        if (hushing) {
+            const float hg = hush_g;
+            l *= hg;
+            r *= hg;
+        }
         out[2 * j] = (int32_t)(fm_tanhf(l) * 8300000.0f);
         out[2 * j + 1] = (int32_t)(fm_tanhf(r) * 8300000.0f);
     }
+    if (hushing)
+        hush_step(n);
     stem_at += n;
 }
 
@@ -1960,8 +2018,8 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
             en_drip_glow[k] *= fm_maxf(1.0f - (float)n * (1.0f / (0.9f * EN_SR)), 0.0f);
             en_drip_pan[k] = drip[k].pan;
         }
-        en_stream_lv = stream_vol * st_mod * pools_x;
-        en_gust = gust * (wind_vol > 0.0f);
+        en_stream_lv = stream_vol * st_mod * pools_x * st_on;
+        en_gust = gust * (wind_vol > 0.0f) * (wind_on > 0.02f ? wind_on : 0.0f);   /* the streaks go when the wind does */
     }
     if (arc_left <= n) {
         float r = frand() * 2.0f - 1.0f;

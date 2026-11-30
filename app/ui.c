@@ -86,6 +86,7 @@ static struct {
     uint32_t turn_t;                   /* the last knob turn */
     uint8_t help;                      /* a button's card is up: the button + 1 */
     uint8_t reset_done;                /* SAVE held: the piece went back to its recipe this hold */
+    uint8_t hush_done;                 /* Shorelines: PLAY held: silenced this hold */
     uint8_t dirty;                     /* the project changed since the last save */
     uint32_t act_t, saved_t;
     char msg[2][24];
@@ -488,6 +489,16 @@ static void input(void)
     if ((e = plat_enc(EN_PRESET)) != 0) {
         set_piece(proj.piece + (e > 0 ? 1 : -1));
         ui.turn_t = plat_ms();
+    }
+    if (!(btn >> B_PLAY & 1u))
+        ui.hush_done = 0;
+    else if (!ui.hush_done && plat_ms() - ui.down_t[B_PLAY] > HELP_HOLD) {   /* Shorelines: PLAY held: silence now */
+        ui.hush_done = 1;
+        if (en_playing)
+            en_play(0);
+        en_hush();
+        sp_tp.playing = 0;
+        say("SILENCE", 0);
     }
     if ((btn >> B_SAVE & 1u) && !ui.reset_done && plat_ms() - ui.down_t[B_SAVE] > RESET_HOLD) {
         ui.reset_done = 1;                     /* held: the piece back to its recipe (not saved) */

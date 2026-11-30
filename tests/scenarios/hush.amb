@@ -1,0 +1,18 @@
+# Shorelines: PLAY held is silence now (a short fade, the echoes and the plate cleared), in the Pools too; PLAY again grows
+wait 300
+tap SEQ
+wait 100
+turn K1 2
+wait 12000
+press PLAY
+wait 1200
+release PLAY
+wait 1500
+peakreset
+wait 2000
+expect playing 0
+expect peak_db_max -55
+tap PLAY
+wait 8000
+expect playing 1
+expect pad_level >5
