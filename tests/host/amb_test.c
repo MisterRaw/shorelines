@@ -276,6 +276,9 @@ int main(void)
             en_set(P_PAD, 0);
             en_set(P_BASS, 0);
             en_set(P_PULSE, 0);
+            en_set(P_SEA, 0);             /* Shorelines: the bells alone, no shore */
+            en_set(P_BIRDS, 0);
+            en_set(P_WIND, 0);
             en_set(P_ECHO, 0);
             en_set(P_REVERB, 0);
             en_set(P_DENSITY, 100);

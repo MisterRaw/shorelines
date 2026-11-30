@@ -23,33 +23,40 @@ const uint8_t EN_LOOP_LEN[EN_NLOOP] = {13, 17, 23, 29};
 const uint8_t EN_DRUM_N[EN_NDRUM] = {16, 12, 7};
 
 static const en_param_t PARAMS[P_NPARAMS] = {
-    {"Pad", 0, 100, 60},      {"Bells", 0, 100, 65},    {"Bass", 0, 100, 45},     {"Pulse", 0, 100, 40},
+    {"Pad", 0, 100, 60},      {"Bells", 0, 100, 40},    {"Bass", 0, 100, 45},     {"Pulse", 0, 100, 0},
     {"Density", 0, 100, 40},  {"Evolve", 0, 100, 35},   {"Drift", 0, 100, 25},    {"Hits", 0, 100, 35},
     {"Echo", 0, 100, 45},     {"Echo time", 0, 5, 3},   {"Reverb", 0, 100, 65},   {"Size", 0, 100, 80},
     {"Bright", 0, 100, 40},   {"Swell", 0, 100, 60},    {"Bell tone", 0, 100, 50}, {"Motion", 0, 100, 50},
     {"Tune", -50, 50, 0},     {"MIDI out", 0, 1, 1},    {"Tempo", 30, 120, 72},   {"Root", 0, 11, 2},
-    {"Mode", 0, EN_NMODES - 1, 1}, {"Bell oct", -2, 2, 0}, {"Pad tone", 0, 1, 0},
+    {"Mode", 0, EN_NMODES - 1, 1}, {"Bell oct", -2, 2, 0}, {"Pad tone", 0, 3, 0},
     {"Bass oct", -1, 1, 0},   {"Glide", 0, 100, 20},    {"Fifth", 0, 100, 35},
     {"Swing", 0, 100, 0},     {"Hats", 0, 100, 50},
+    {"Birds", 0, 100, 35},    {"Wild", 0, 100, 5},     {"Calls", 0, 100, 30},    {"Answer", 0, 100, 40},
+    {"Sea", 0, 100, 40},      {"Surf", 0, 100, 40},
+    {"Place", 0, 1, 0},       {"Wind", 0, 100, 25},     {"Drips", 0, 100, 50},
+    {"Stream", 0, 100, 35},   {"Bell voice", 0, 2, 0},  {"Lead", 0, 100, 60},     {"Sub", 0, 100, 30},
+    {"Keys in", 0, 1, 0},
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
 /* the pieces: eight recipes for the whole garden (the FM-1's PRESETS, the web app's cards). Tune and
  * MIDI out are taken from here by neither: they belong to the player, not the piece */
 /*                     Pad Bel Bas Pul  Den Evo Dri Hit  Ech ET Rev Siz  Bri Swe Ton Mot  Tun MI Tem Rt Md Oc  PT  BO Gli Fif  Swi Hat
- * (PT: the pad's colour, 0 Rhodes, 1 Voices; BO: the bass's octave) */
+ * (PT: the pad's colour, 0 Rhodes, 1 Voices; BO: the bass's octave). Shorelines: the pulse out (Pul 0), then
+ * Birds, Wild, Calls, Answer: the shore; Sea, Surf: the waves; Place (0 Shore, 1 Pools), Wind; Drips,
+ * Stream: the pools */
 static const struct {
     const char *name;
     int8_t v[P_NPARAMS];
 } PIECES[EN_NPIECES] = {
-    {"Garden",       {60, 65, 45, 40, 40, 35, 25, 35, 45, 3, 65, 80, 40, 60, 50, 50, 0, 1, 72, 2, 1, 0, 0, 0, 20, 35, 0, 50}},
-    {"Departures",   {35, 75, 0, 0, 35, 30, 40, 0, 30, 3, 70, 85, 20, 55, 5, 40, 0, 1, 60, 1, 0, -1, 0, 0, 30, 25, 0, 40}},
-    {"Voices",       {85, 0, 25, 0, 30, 30, 50, 0, 20, 5, 80, 90, 67, 70, 30, 55, 0, 1, 56, 5, 5, 0, 1, -1, 45, 30, 0, 40}},
-    {"Afternoon",    {50, 65, 35, 25, 55, 45, 20, 30, 50, 2, 60, 75, 60, 50, 60, 55, 0, 1, 84, 7, 3, 0, 0, 0, 15, 40, 15, 65}},
-    {"Night Bus",    {45, 55, 55, 60, 45, 50, 15, 55, 55, 1, 55, 70, 35, 40, 75, 70, 0, 1, 96, 9, 5, 0, 0, 0, 10, 45, 30, 70}},
-    {"Shoreline",    {40, 60, 30, 0, 30, 40, 40, 0, 85, 4, 55, 95, 30, 80, 0, 85, 0, 1, 64, 4, 6, 0, 0, 0, 40, 20, 0, 30}},
-    {"Glass",        {35, 80, 30, 20, 60, 55, 25, 25, 45, 2, 65, 80, 55, 45, 90, 50, 0, 1, 76, 3, 7, 1, 0, 1, 10, 30, 10, 85}},
-    {"Tides",        {55, 60, 40, 35, 45, 75, 10, 40, 50, 3, 65, 85, 60, 60, 55, 95, 0, 1, 70, 10, 4, 0, 1, 0, 25, 55, 10, 50}},
+    {"Sea Glass",    {62, 34, 55, 0, 30, 55, 25, 25, 45, 2, 65, 80, 40, 45, 90, 50, 0, 1, 76, 3, 7, 1, 0, 0, 10, 30, 10, 85, 20, 0, 15, 20, 15, 20, 1, 10, 50, 20, 2, 50, 65, 0}},
+    {"Ebb Tide",     {58, 50, 0, 0, 35, 30, 40, 0, 30, 3, 70, 85, 20, 55, 5, 40, 0, 1, 60, 1, 0, -1, 3, 0, 30, 25, 0, 40, 25, 0, 20, 30, 25, 25, 0, 25, 50, 30, 1, 60, 40, 0}},
+    {"Saltmarsh",    {60, 34, 45, 0, 40, 35, 25, 35, 45, 3, 65, 80, 40, 60, 50, 50, 0, 1, 72, 2, 1, 0, 2, 0, 20, 35, 0, 50, 25, 5, 30, 40, 35, 35, 0, 20, 50, 35, 2, 60, 35, 0}},
+    {"Rockpool",     {58, 0, 25, 0, 30, 30, 50, 0, 20, 5, 80, 90, 67, 70, 30, 55, 0, 1, 56, 5, 5, 0, 1, -1, 45, 30, 0, 40, 20, 5, 15, 30, 20, 30, 1, 20, 40, 25, 1, 80, 30, 0}},
+    {"Low Tide",     {50, 44, 35, 0, 30, 45, 20, 30, 64, 5, 52, 68, 60, 50, 60, 55, 0, 1, 84, 7, 3, -1, 3, 0, 15, 40, 15, 65, 35, 10, 35, 45, 35, 40, 1, 26, 20, 20, 2, 60, 40, 0}},
+    {"Night Pools",  {45, 33, 55, 0, 45, 50, 15, 55, 55, 1, 55, 70, 35, 40, 75, 70, 0, 1, 96, 9, 5, 0, 2, 0, 10, 45, 30, 70, 15, 10, 15, 25, 30, 50, 1, 25, 45, 30, 1, 60, 45, 0}},
+    {"Curlews",      {40, 36, 30, 0, 30, 40, 40, 0, 85, 4, 55, 95, 30, 80, 0, 85, 0, 1, 64, 4, 6, 0, 3, 0, 40, 20, 0, 30, 55, 10, 50, 55, 60, 55, 0, 30, 50, 35, 1, 70, 35, 0}},
+    {"Breakers",     {55, 36, 40, 0, 45, 75, 10, 40, 50, 3, 65, 85, 60, 60, 55, 95, 0, 1, 70, 10, 4, 0, 1, 0, 25, 55, 10, 50, 45, 10, 40, 50, 55, 70, 0, 40, 50, 35, 1, 70, 40, 0}},
 };
 
 const char *en_piece_name(int i) { return PIECES[(unsigned)i < EN_NPIECES ? i : 0].name; }
@@ -93,8 +100,17 @@ void en_param_text(int i, int v, char *b)
         s = ETIME_NAME[(unsigned)v < 6u ? v : 0];
     else if (i == P_MIDI)
         s = ONOFF[v ? 1 : 0];
-    else if (i == P_PADTONE)
-        s = v ? "Voices" : "Rhodes";
+    else if (i == P_KEYSIN)
+        s = v ? "Play" : "Scale";
+    else if (i == P_PADTONE) {
+        static const char *const PT[4] = {"Rhodes", "Voices", "Reed", "Bowed"};   /* Shorelines: Reed, Bowed */
+        s = PT[(unsigned)v < 4u ? v : 0];
+    } else if (i == P_BELLV) {
+        static const char *const BV[3] = {"FM", "Bowl", "Tine"};                  /* Shorelines: Bowl, Tine */
+        s = BV[(unsigned)v < 3u ? v : 0];
+    }
+    else if (i == P_PLACE)
+        s = v ? "Pools" : "Shore";
     else if (i == P_MODE)
         s = EN_MODE_NAME[(unsigned)v < EN_NMODES ? v : 0];
     else if (i == P_ROOT)
@@ -274,7 +290,7 @@ const char *en_chord_name(const int *pcs, int n, char *buf)
 }
 
 /* ------------------------------------------------------------ commands --- */
-enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW };
+enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_PLAYNOTE };
 #define QN 64u
 static uint32_t q[QN];
 static volatile uint32_t q_w, q_r;
@@ -389,9 +405,10 @@ typedef struct {
     float ic[4];                                /* the two filters' states */
     float c1[4], c2[4];                         /* their coefficients: a1, a2, a3, k */
     float vib, pan;
+    float sph;                                  /* Shorelines: the sub-octave's phase */
     float hf;                                   /* a handoff's fade: 1 normal */
     uint8_t midi_note, hand;                    /* hand: 1 fading out of the old key, 2 into the new */
-    uint8_t voices;                             /* this breath's colour: 0 Rhodes, 1 Voices */
+    uint8_t voices;                             /* this breath's colour: 0 Rhodes, 1 Voices, 2 Reed, 3 Bowed */
 } pad_t;
 static pad_t pad[EN_NPAD];
 static float pad_gate, pad_gain, pad_vol, bright, swell;
@@ -430,7 +447,7 @@ static void pad_breathe(pad_t *v, int i)        /* a new breath: its length, its
     if (en_playing && v->midi_note)
         midi(0x80, v->midi_note, 0);
     v->note = v->target;
-    v->voices = (uint8_t)(par[P_PADTONE] != 0);
+    v->voices = (uint8_t)par[P_PADTONE];
     v->midi_note = (uint8_t)v->target;
     if (en_playing)
         midi(0x90, v->midi_note, (uint32_t)(50.0f + 40.0f * v->peak));
@@ -445,7 +462,7 @@ static void pad_handoff(void)
     int i;
     for (i = 0; i < EN_NPAD; i++) {
         pad_t *v = &pad[i];
-        if (v->amp > 0.002f && ((float)v->midi_note != v->target || v->voices != (par[P_PADTONE] != 0)))
+        if (v->amp > 0.002f && ((float)v->midi_note != v->target || v->voices != (uint8_t)par[P_PADTONE]))
             v->hand = 1;
         else if (!v->hand)
             v->note = v->target;
@@ -532,8 +549,10 @@ static float bass_vol, glide_k = 1.0f / (0.25f * EN_SR);      /* glide_k: 1 / th
 #define NBELL 6
 typedef struct {
     float cph, mph, cinc, minc, amp, adec, idx, idec, att, gl, gr;
+    /* Shorelines: the additive bells (Bowl, Tine): two more partials, and every partial's level and decay */
+    float ph2, ph3, inc2, inc3, pa[4], pd[4], arate;
     int32_t wait;
-    uint8_t on, note, loop;
+    uint8_t on, note, loop, kind;               /* kind: 0 FM (AMB-1's), 1 Bowl, 2 Tine */
 } bell_t;
 static bell_t bell[NBELL];
 static float bell_vol, btone;
@@ -765,12 +784,48 @@ static void bell_voice(int l, int n, float vel, int32_t wait)
     v->idx = (0.15f + 6.5f * btone * btone) * LOOP_IDX[l] * (0.6f + 0.4f * vel) * (1.0f / FM_TWO_PI);
     v->idec = fm_expf(-6.9f / ((0.35f + 2.6f * btone) * EN_SR));
     v->att = 0.0f;
+    v->kind = (uint8_t)par[P_BELLV];
+    v->arate = 0.0f;
+    if (v->kind == 1) {                         /* Bowl: a singing bowl, struck softly: its fundamental a beating
+                                                 * pair, the bowl's inharmonic partials (2.71, 5.18) dying first */
+        float d = fm_expf(-6.9f / (t60 * 1.8f * EN_SR));
+        v->minc = v->cinc * 1.0024f;
+        v->inc2 = v->cinc * 2.71f;
+        v->inc3 = v->cinc * 5.18f;
+        v->pa[0] = 0.5f, v->pa[1] = 0.42f, v->pa[2] = 0.3f * (0.5f + btone), v->pa[3] = 0.12f * (0.3f + btone);
+        v->pd[0] = d, v->pd[1] = d, v->pd[2] = fm_expf(-6.9f / (t60 * 0.7f * EN_SR));
+        v->pd[3] = fm_expf(-6.9f / (t60 * 0.3f * EN_SR));
+        v->arate = 0.0007f;                     /* a soft beater: ~30 ms */
+        v->adec = 1.0f;
+    } else if (v->kind == 2) {                  /* Tine: a kalimba's tine, plucked: the fundamental rings, its
+                                                 * bright overtones (5.95, 13) are gone in a moment */
+        v->minc = v->cinc * 2.0f;
+        v->inc2 = v->cinc * 5.95f;
+        v->inc3 = v->cinc * 13.0f;
+        v->pa[0] = 0.85f, v->pa[1] = 0.05f, v->pa[2] = 0.3f * (0.4f + btone), v->pa[3] = 0.1f * (0.3f + btone);
+        v->pd[0] = fm_expf(-6.9f / (t60 * 0.6f * EN_SR)), v->pd[1] = fm_expf(-6.9f / (t60 * 0.4f * EN_SR));
+        v->pd[2] = fm_expf(-6.9f / (0.22f * EN_SR)), v->pd[3] = fm_expf(-6.9f / (0.07f * EN_SR));
+        v->arate = 0.03f;                       /* a thumb: quick */
+        v->adec = 1.0f;
+    }
+    if (v->kind) {                              /* the velocity into the partials; amp then follows them */
+        int k;
+        for (k = 0; k < 4; k++)
+            v->pa[k] *= vel;
+        v->amp = v->pa[0] + v->pa[1];
+    }
+    v->ph2 = v->ph3 = 0.0f;
     p = (LOOP_PAN[l] + 1.0f) * (FM_PI / 4.0f);
     v->gl = fm_cosf(p);
     v->gr = fm_sinf(p);
     v->wait = wait;
     en_loop_glow[l] = 1.0f;
     midi(0x91, (uint32_t)n, (uint32_t)(vel * 110.0f));
+}
+
+void en_bell_play(int note, float vel)   /* (called by the app between renders: posted, as every command) */
+{
+    post(C_PLAYNOTE, note & 127, (int)(vel * 127.0f));
 }
 
 static void bell_ring(int l, int slot)
@@ -844,8 +899,10 @@ static void drum_fire(int d, float vel)
         break;
     }
     en_drum_glow[d] = 1.0f;
-    midi(0x99, v->note, (uint32_t)(vel * 100.0f));
-    midi(0x89, v->note, 0);
+    if (pulse_vol > 0.0f) {                     /* Shorelines: a silent pulse sends no drum notes either */
+        midi(0x99, v->note, (uint32_t)(vel * 100.0f));
+        midi(0x89, v->note, 0);
+    }
 }
 
 static void drum_hit(int d, float vel, int off)  /* off: an off sixteenth, which Swing delays */
@@ -1155,6 +1212,18 @@ static uint32_t ext_age;
 
 static void tempo_set(void) { step_len = EN_SR * 60.0f / ((float)par[P_TEMPO] * 4.0f); }
 
+volatile float en_pools, en_wave_lv[EN_NWAVE], en_wave_pan[EN_NWAVE], en_bird_lv[EN_NBIRD], en_bird_pan[EN_NBIRD];
+volatile float en_drip_glow[EN_NDRIP], en_drip_pan[EN_NDRIP], en_stream_lv, en_gust;
+static float cur_vol, cur_wild, cur_calls, cur_answer;   /* Shorelines: Birds, Wild, Calls, Answer (curlew.h) */
+static float place_tgt, pools_x, shore_x = 1.0f;         /* Shorelines: Place, and the crossfade between the two */
+static float drips_vol, stream_vol;                      /* Shorelines: the pools (pools.h) */
+static float lead, surge, pad_sub;                       /* Shorelines: Lead; a wave's surge in the pad, 0..1; Sub */
+static float wind_vol;                                   /* Shorelines: Wind (wind.h) */
+static void wind_init(void);
+static void pools_init(void);
+static float sea_vol, sea_surf;                          /* Shorelines: Sea, Surf (sea.h) */
+static void cur_init(void);
+static void sea_init(void);
 static void apply(int p, int v)
 {
     const en_param_t *pi = &PARAMS[p];
@@ -1174,6 +1243,18 @@ static void apply(int p, int v)
             bass_to(bass.midi_note % 12);
         break;
     case P_GLIDE: glide_k = 1.0f / ((0.02f + 0.012f * (float)v) * EN_SR); break;   /* 20 ms .. 1.2 s */
+    case P_BIRDS: cur_vol = (float)v * 0.01f; break;
+    case P_WILD: cur_wild = (float)v * 0.01f; break;
+    case P_CALLS: cur_calls = (float)v * 0.01f; break;
+    case P_ANSWER: cur_answer = (float)v * 0.01f; break;
+    case P_SEA: sea_vol = (float)v * 0.01f; break;
+    case P_SURF: sea_surf = (float)v * 0.01f; break;
+    case P_PLACE: place_tgt = v ? 1.0f : 0.0f; break;
+    case P_WIND: wind_vol = (float)v * 0.01f; break;
+    case P_DRIPS: drips_vol = (float)v * 0.01f; break;
+    case P_STREAM: stream_vol = (float)v * 0.01f; break;
+    case P_LEAD: lead = (float)v * 0.01f; break;
+    case P_SUB: pad_sub = (float)v * 0.012f; break;
     case P_SWING: swing = (float)v * 0.005f; break;      /* the off sixteenths up to half a step late */
     case P_HATS:
         hat_f = 0.55f + 0.0070f * (float)v;               /* the high-pass: ~4 kHz dark .. ~10 kHz bright */
@@ -1325,6 +1406,12 @@ void en_init(void)
     }
     drums_pattern();
     drift_reset();
+    cur_init();
+    sea_init();
+    wind_init();
+    pools_init();
+    pools_x = place_tgt;
+    shore_x = 1.0f - pools_x;
     pl_decay = pl_decay_t;
 }
 
@@ -1426,6 +1513,21 @@ static void drain(void)
             break;
         case C_PANIC: quiet(); break;
         case C_REGROW: regrow(); break;
+        case C_PLAYNOTE: {                       /* Shorelines: a key from MIDI in, on the bells, kept in the scale */
+            int m = a, k;
+            for (k = 0; k < 7; k++) {           /* the nearest note of the scale, at or below, then above */
+                if (pool >> (((m - k - par[P_ROOT]) % 12 + 12) % 12) & 1u) {
+                    m -= k;
+                    break;
+                }
+                if (pool >> (((m + k - par[P_ROOT]) % 12 + 12) % 12) & 1u) {
+                    m += k;
+                    break;
+                }
+            }
+            bell_voice(1, m < 24 ? 24 : m > 108 ? 108 : m, 0.25f + 0.75f * (float)b * (1.0f / 127.0f), 0);
+            break;
+        }
         }
     }
 }
@@ -1433,6 +1535,10 @@ static void drain(void)
 /* --------------------------------------------------------------- render --- */
 #define BLK 256
 static float mixl[BLK], mixr[BLK], rsend[BLK], esend[BLK];
+#include "curlew.h"                             /* Shorelines: the shore */
+#include "sea.h"                                /* Shorelines: the waves */
+#include "wind.h"                               /* Shorelines: the wind */
+#include "pools.h"                              /* Shorelines: the pools */
 
 /* the pad's bus: a 12 dB low-pass, darker than it sounds on paper (Brian Eno darkened everything: the
  * Synthi's filter below half, then tape). No chorus: a modulated delay against pure tones beats (on
@@ -1485,15 +1591,19 @@ static void render_pad(uint32_t n)
         gl = fm_cosf((pn + 1.0f) * (FM_PI / 4.0f)) * g;
         gr = fm_sinf((pn + 1.0f) * (FM_PI / 4.0f)) * g;
         for (j = 0; j < n; j++) {
-            float x, v1, v2, v3, b1, l1, b2;
+            float x, v1, v2, v3, b1, l1, b2, sb;
             if (!(j & 31u)) {
                 float br;
                 pad_coefs(v, i);
                 br = breath(v->t);
-                tgt = br * v->peak * pad_gain * v->hf;
+                tgt = br * v->peak * pad_gain * v->hf * (1.0f + 0.35f * surge);   /* Shorelines: a wave swells it */
                 /* the Rhodes blooms: more overtones as the breath swells (index in turns) */
                 idx = (0.04f + 0.1f * bright * 0.01f + 0.1f * br) * (1.0f + 0.4f * arcm);
             }
+            sb = pad_sub * sine(v->sph) * amp;   /* Shorelines: a sine an octave below, breathing with the voice */
+            v->sph += v->inc[0] * 0.5f;
+            if (v->sph >= 1.0f)
+                v->sph -= 1.0f;
             if (!v->voices) {                    /* FM, the modulator at the carrier's pitch: a Rhodes */
                 float m = sine(p0) * idx;
                 x = (sine(p0 + m + 1.0f) + 0.12f * sine(2.0f * p0)) * 1.2f;   /* one carrier: no beating */
@@ -1502,15 +1612,41 @@ static void render_pad(uint32_t n)
                     p0 -= 1.0f;
                 amp += (tgt - amp) * 0.01f;
                 x *= amp;
-                padl[j] += x * gl;
-                padr[j] += x * gr;
+                padl[j] += (x + sb) * gl;
+                padr[j] += (x + sb) * gr;
                 continue;
             }
+            if (v->voices == 2) {                /* Shorelines, Reed: a harmonium's two reeds, a few cents apart */
+                x = (sine(p0) + 0.5f * sine(2.0f * p0) + 0.3f * sine(3.0f * p0) + 0.12f * sine(5.0f * p0)) +
+                    (sine(p1) + 0.42f * sine(2.0f * p1) + 0.22f * sine(4.0f * p1)) * 0.85f;
+                p0 += v->inc[0];
+                p1 += v->inc[1] * 1.0012f;
+                if (p0 >= 1.0f)
+                    p0 -= 1.0f;
+                if (p1 >= 1.0f)
+                    p1 -= 1.0f;
+                amp += (tgt - amp) * 0.01f;
+                x *= amp * 0.62f;
+                padl[j] += (x + sb) * gl;
+                padr[j] += (x + sb) * gr;
+                continue;
+            }
+            if (v->voices == 3) {                /* Shorelines, Bowed: two saws, bowed (vibrato as it swells), dark */
+                float vb = 1.0f + 0.0035f * sine(v->vib + (float)j * (5.1f / EN_SR)) * fm_minf(tgt * 2.0f, 1.0f);
+                x = blep_saw(p0, v->inc[0]) + blep_saw(p1, v->inc[1]) * 0.8f;
+                p0 += v->inc[0] * vb;
+                p1 += v->inc[1] * (2.0f - vb);
+                if (p0 >= 1.0f)
+                    p0 -= 1.0f;
+                if (p1 >= 1.0f)
+                    p1 -= 1.0f;
+            } else {
             /* as Discreet Music's Synthi: a mellow triangle (a sine's neighbour), a little saw in it */
             x = (p0 < 0.5f ? 4.0f * p0 - 1.0f : 3.0f - 4.0f * p0) * 1.4f + 0.45f * blep_saw(p0, v->inc[0]) + 0.6f * sine(p0);
             p0 += v->inc[0];
             if (p0 >= 1.0f)
                 p0 -= 1.0f;
+            }
             v3 = x - s1;                         /* the first formant: TPT SVF (Zavalishin), bp and lp */
             v1 = v->c1[0] * s0 + v->c1[1] * v3;
             v2 = s1 + v->c1[1] * s0 + v->c1[2] * v3;
@@ -1525,9 +1661,12 @@ static void render_pad(uint32_t n)
             s3 = 2.0f * v2 - s3;
             b2 = v1 * v->c2[3];
             amp += (tgt - amp) * 0.01f;
-            x = (b1 + 0.5f * b2 + 0.45f * l1) * amp;
-            padl[j] += x * gl;                   /* to the pad's bus: smoothed and chorused below */
-            padr[j] += x * gr;
+            if (v->voices == 3)                  /* the bowed body: mostly the low-pass, a little of each formant */
+                x = (0.75f * l1 + 0.3f * b1 + 0.2f * b2) * amp;
+            else
+                x = (b1 + 0.5f * b2 + 0.45f * l1) * amp;
+            padl[j] += (x + sb) * gl;                   /* to the pad's bus: smoothed and chorused below */
+            padr[j] += (x + sb) * gr;
         }
         v->ic[0] = fm_flush(s0);
         v->ic[1] = fm_flush(s1);
@@ -1590,6 +1729,44 @@ static void render_bells(uint32_t n)
             }
             j = (uint32_t)v->wait;
             v->wait = 0;
+        }
+        if (v->kind) {                          /* Shorelines: Bowl, Tine: four partials, each its own decay */
+            float p2 = v->ph2, p3 = v->ph3, a0 = v->pa[0], a1 = v->pa[1], a2 = v->pa[2], a3 = v->pa[3];
+            const float ar = v->arate, gk = g * (v->kind == 1 ? 0.8f : 1.35f);
+            for (; j < n; j++) {
+                float x = (sine(cph) * a0 + sine(mph) * a1 + sine(p2) * a2 + sine(p3) * a3) * att * gk;
+                mixl[j] += x * v->gl;
+                mixr[j] += x * v->gr;
+                rsend[j] += x * 0.75f;
+                esend[j] += x * 0.85f;
+                cph += v->cinc;
+                mph += v->minc;
+                p2 += v->inc2;
+                p3 += v->inc3;
+                if (cph >= 1.0f)
+                    cph -= 1.0f;
+                if (mph >= 1.0f)
+                    mph -= 1.0f;
+                if (p2 >= 1.0f)
+                    p2 -= 1.0f;
+                if (p3 >= 1.0f)
+                    p3 -= 1.0f;
+                a0 *= v->pd[0];
+                a1 *= v->pd[1];
+                a2 *= v->pd[2];
+                a3 *= v->pd[3];
+                att += (1.0f - att) * ar;
+            }
+            v->cph = cph, v->mph = mph, v->ph2 = p2, v->ph3 = p3, v->att = att;
+            v->pa[0] = a0, v->pa[1] = a1, v->pa[2] = a2, v->pa[3] = a3;
+            if (a0 + a1 < 0.0008f) {
+                v->on = 0;
+                v->amp = 0.0f;
+                midi(0x81, v->note, 0);
+            } else {
+                v->amp = a0 + a1;               /* (for the quietest-voice steal) */
+            }
+            continue;
         }
         for (; j < n; j++) {
             float m = sine(mph) * idx, x;
@@ -1688,16 +1865,58 @@ static void render_drums(uint32_t n)
     render_hat(&drum[2], n, g * 0.14f, 1.0f, 0.7f);   /* open: a little left */
 }
 
+/* Shorelines: the stems. Each layer group is what it added to the dry mix (taken as the difference after each), at
+ * the master's scale, softly limited as the master is */
+volatile int en_stems_on;
+int16_t en_stem[EN_STEM_MAX][EN_NSTEM];
+static float stl[BLK], str_[BLK];                 /* the dry mix so far, for the differences */
+static uint32_t stem_at;                          /* frames of this render already in en_stem */
+
+static inline int16_t stem16(float x, float g)
+{
+    return (int16_t)(fm_tanhf(x * 0.36f * g) * 32400.0f);
+}
+static void stem_take(uint32_t n, float g, int ch, int mono)
+{
+    uint32_t j;
+    for (j = 0; j < n && stem_at + j < EN_STEM_MAX; j++) {
+        float l = mixl[j] - stl[j], r = mixr[j] - str_[j];
+        if (mono) {
+            en_stem[stem_at + j][ch] = stem16((l + r) * 0.5f, g);
+        } else {
+            en_stem[stem_at + j][ch] = stem16(l, g);
+            en_stem[stem_at + j][ch + 1] = stem16(r, g);
+        }
+        stl[j] = mixl[j];
+        str_[j] = mixr[j];
+    }
+}
+
 static void render_chunk(int32_t *out, uint32_t n, float gain)
 {
     uint32_t j;
+    const int st = en_stems_on;
     const float rg = rev_send * rev_in_gain * (1.0f - 0.25f * arcm), eg = echo_send;
     for (j = 0; j < n; j++)
-        mixl[j] = mixr[j] = rsend[j] = esend[j] = 0.0f;
+        mixl[j] = mixr[j] = rsend[j] = esend[j] = stl[j] = str_[j] = 0.0f;
     render_pad(n);
+    if (st)
+        stem_take(n, gain, 0, 0);                /* 3, 4: the pad */
     render_bass(n);
+    if (st)
+        stem_take(n, gain, 4, 1);                /* 7: the bass */
     render_bells(n);
     render_drums(n);
+    if (st)
+        stem_take(n, gain, 2, 0);                /* 5, 6: the bells */
+    render_sea(n);
+    render_wind(n);
+    render_pools(n);
+    if (st)
+        stem_take(n, gain, 6, 0);                /* 9, 10: the water and the wind */
+    render_curlews(n);
+    if (st)
+        stem_take(n, gain, 5, 1);                /* 8: the curlews */
     for (j = 0; j < n; j++) {
         float wl, wr, l, r, el, er, xl, xr;
         echoes(esend[j] * eg, &el, &er, &xl, &xr);
@@ -1707,6 +1926,7 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         out[2 * j] = (int32_t)(fm_tanhf(l) * 8300000.0f);
         out[2 * j + 1] = (int32_t)(fm_tanhf(r) * 8300000.0f);
     }
+    stem_at += n;
 }
 
 /* the arc: a slow tide, minutes long, between sparse (-1) and full (+1); Motion sets how far it goes */
@@ -1718,6 +1938,31 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
     int i;
     mods_step(n);
     heads_step(n);
+    pools_x += (place_tgt - pools_x) * fm_minf((float)n * (1.0f / (4.0f * EN_SR)), 1.0f);   /* ~4 s across */
+    shore_x = 1.0f - pools_x;
+    cur_control(n);
+    sea_control(n);
+    wind_control(n);
+    pools_control(n);
+    surge *= fm_maxf(1.0f - (float)n * (1.0f / (5.0f * EN_SR)), 0.0f);   /* a wave's surge, ebbing over seconds */
+    {   /* Shorelines: the nature layer, for the screen */
+        int k;
+        en_pools = pools_x;
+        for (k = 0; k < EN_NWAVE; k++) {
+            en_wave_lv[k] = wave[k].on ? wave_lv_now(&wave[k]) * shore_x * (sea_vol > 0.0f) : 0.0f;
+            en_wave_pan[k] = wave[k].pan;
+        }
+        for (k = 0; k < EN_NBIRD; k++) {
+            en_bird_lv[k] = cur[k].r * shore_x * (cur_vol > 0.0f);
+            en_bird_pan[k] = cur[k].gr - cur[k].gl;
+        }
+        for (k = 0; k < EN_NDRIP; k++) {
+            en_drip_glow[k] *= fm_maxf(1.0f - (float)n * (1.0f / (0.9f * EN_SR)), 0.0f);
+            en_drip_pan[k] = drip[k].pan;
+        }
+        en_stream_lv = stream_vol * st_mod * pools_x;
+        en_gust = gust * (wind_vol > 0.0f);
+    }
     if (arc_left <= n) {
         float r = frand() * 2.0f - 1.0f;
         arc_tgt = r * (0.6f + 0.4f * frand()) + (r > 0.0f ? 0.25f : -0.25f);   /* away from the middle */
@@ -1752,6 +1997,7 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
 void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)
 {
     const float gain = (float)gain_q12 * (1.0f / 4096.0f) * 2.0f;
+    stem_at = 0;
     drain();
     if (en_ext && ++ext_age > 100u)
         en_ext = 0;

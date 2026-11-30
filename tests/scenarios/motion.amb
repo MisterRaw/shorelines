@@ -1,4 +1,9 @@
 # freeze, next chord, stop and rest, save and reboot
+# Shorelines: the first piece is Sea Glass; this test was written for Saltmarsh (AMB-1's Garden), the third
+spin PRESET 1
+wait 100
+spin PRESET 1
+wait 100
 wait 2000
 tap REC
 wait 50

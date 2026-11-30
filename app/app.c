@@ -16,7 +16,28 @@ void app_init(void)
     project_load();                      /* defaults when nothing (or another format) is saved */
     project_apply();
 }
-void app_render(int32_t *lr, uint32_t n, uint32_t gain_q12) { en_render(lr, n, gain_q12); }
+/* the render; Shorelines: with a computer recording the 10-channel USB input, the stems go out on channels 3..10 */
+void app_render(int32_t *lr, uint32_t n, uint32_t gain_q12)
+{
+#if PLAT_USB_CH >= EN_NSTEM
+    uint32_t off = 0, run, f, c;
+    int16_t *p;
+    en_stems_on = plat_usb_audio_rec();
+    en_render(lr, n, gain_q12);
+    if (!en_stems_on)
+        return;
+    if (n > EN_STEM_MAX)
+        n = EN_STEM_MAX;
+    while (off < n && (p = plat_usb_ch(off, &run)) != 0 && run) {
+        for (f = 0; f < run && off + f < n; f++)
+            for (c = 0; c < EN_NSTEM; c++)
+                p[f * PLAT_USB_CH_STRIDE + c] = en_stem[off + f][c];
+        off += f;
+    }
+#else
+    en_render(lr, n, gain_q12);
+#endif
+}
 void app_panic(void)
 {
     en_play(0);

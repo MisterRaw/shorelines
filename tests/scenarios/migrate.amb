@@ -1,12 +1,13 @@
 # a project saved by 0.9 before the layer pages (format 3) loads with its settings; the bass's and
 # the pulse's new ones come from each piece's recipe
 wait 300
-turn PRESET 4
-expect piece 4
+# Shorelines: Night Pools (AMB-1's Night Bus) is the sixth piece
+turn PRESET 5
+expect piece 5
 storev3 33
 reboot
 wait 300
-expect piece 4
+expect piece 5
 expect par0 33
 expect par23 0
 expect par24 10

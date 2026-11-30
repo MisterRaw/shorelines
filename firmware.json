@@ -1,20 +1,17 @@
 {
   "schema": 1,
-  "id": "amb",
-  "name": "AMB-1",
-  "author": "Charles Vestal",
-  "license": "MPL-2.0",
-  "tagline": "A generative ambient machine for the FM-1",
-  "description": "AMB-1 turns the M-VAVE FM-1 into a generative ambient machine, inspired by Brian Eno's Music for Airports. It plays itself from the moment it's switched on: breathing voices, soft bells on tape loops of unequal length, a gliding bass and quiet Euclidean percussion, through a tape echo and a plate reverb. It has eight pieces, and it is an album as much as an instrument. You don't perform it, you tend it: pick a piece and a scale, take notes out, put them back, and let it grow.",
-  "tags": ["ambient", "generative", "fm"],
-  "install": "https://charlesvestal.github.io/fm1-amb/install/",
-  "site": "https://charlesvestal.github.io/fm1-amb/",
-  "source": "https://github.com/charlesvestal/fm1-amb",
+  "id": "shorelines",
+  "name": "Shorelines",
+  "author": "Alan Raw",
+  "license": "GPL-3.0-only",
+  "tagline": "Generative ambient music on the shore and in the rock pools",
+  "description": "Shorelines turns the M-VAVE FM-1 into a generative ambient piece for a place: AMB-1's breathing pads, bells on tape loops of unequal length and gliding bass, with curlews calling over the waves and the wind on the shore, or tuned drips and a trickling stream in the rock pools. Nothing is on the beat: the birds, the sea and the water keep their own time.",
+  "tags": ["ambient", "generative", "experimental"],
   "screenshot": "docs/img/screen-garden.png",
   "hardware": {
     "models": ["FM-1"],
     "flash": ["856014", "B36014"],
     "features": ["usb-audio-in", "screen-reader"]
   },
-  "credits": "Built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments)."
+  "credits": "Forked from AMB-1 by Charles Vestal. The curlew's voice follows JIANT FM's WHSTL by Juan Jiant. Built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments)."
 }

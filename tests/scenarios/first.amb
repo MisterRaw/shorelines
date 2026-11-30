@@ -1,4 +1,9 @@
 # a first look and listen: it grows from power-on; the pages; a minute of the garden
+# Shorelines: the first piece is Sea Glass; this test was written for Saltmarsh (AMB-1's Garden), the third
+spin PRESET 1
+wait 100
+spin PRESET 1
+wait 100
 wav first.wav
 wait 200
 expect playing 1

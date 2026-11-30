@@ -1,4 +1,9 @@
 # the keys are the scale: toggles, the root stays, three notes at least; modes and the root
+# Shorelines: the first piece is Sea Glass; this test was written for Saltmarsh (AMB-1's Garden), the third
+spin PRESET 1
+wait 100
+spin PRESET 1
+wait 100
 wait 300
 # D Dorian: D E F G A B C. F#3 is key 1: add F# (relative 4)
 tapkey 1

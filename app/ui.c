@@ -16,48 +16,66 @@
 
 /* the pages, one a layer (a button each); SELECT steps through them in this order */
 enum { V_GARDEN, V_PAD, V_BELLS, V_BASS, V_PULSE, V_SPACE, V_SETUP, NVIEWS };
-static const char *const VIEW_NAME[NVIEWS] = {"Garden", "Pad", "Bells", "Bass", "Pulse", "Space", "Setup"};
+static const char *const VIEW_NAME[NVIEWS] = {"Garden", "Pad", "Bells", "Bass", "Nature", "Space", "Setup"};
 static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO};
 /* the four knobs of each page: a parameter, or one of these; and what the knob is called there */
 enum { K_LEDS = 100, K_CPU, K_NONE };
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_TEMPO, P_EVOLVE, P_MOTION, P_DRIFT},
     {P_PAD, P_SWELL, P_BRIGHT, P_PADTONE},
-    {P_BELLS, P_DENSITY, P_BTONE, P_BOCT},
-    {P_BASS, P_BASSOCT, P_GLIDE, P_FIFTH},
-    {P_PULSE, P_HITS, P_SWING, P_HATS},
+    {P_BELLS, P_DENSITY, P_BTONE, P_BELLV},       /* Shorelines: the bells' voice (OCT- / OCT+ keep the octave) */
+    {P_BASS, P_BASSOCT, P_SUB, P_FIFTH},          /* Shorelines: Sub (the pad's sub-octave) where Glide was */
+    {P_PLACE, P_BIRDS, P_SEA, P_WIND},             /* Shorelines: Nature, where the pulse was; the Shore's (Pools: below) */
     {P_ECHO, P_ETIME, P_REVERB, P_SIZE},
-    {P_ROOT, P_TUNE, P_MIDI, K_LEDS},
+    {P_ROOT, P_TUNE, P_MIDI, P_KEYSIN},           /* Shorelines: Keys in where Lights was (Lights stays on) */
 };
 static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Tempo", "Evolve", "Motion", "Drift"},
     {"Level", "Swell", "Bright", "Colour"},
-    {"Level", "Density", "Tone", "Octave"},
-    {"Level", "Octave", "Glide", "Fifth"},
-    {"Level", "Hits", "Swing", "Hats"},
+    {"Level", "Density", "Tone", "Voice"},
+    {"Level", "Octave", "Sub", "Fifth"},
+    {"Place", "Birds", "Sea", "Wind"},
     {"Echo", "Echo time", "Reverb", "Size"},
-    {"Root", "Tune", "MIDI out", "Lights"},
+    {"Root", "Tune", "MIDI out", "Keys in"},
 };
+/* Shorelines: the Nature page follows Place: the Shore's knobs, or the Pools' */
+static const uint8_t POOLS_KNOB[4] = {P_PLACE, P_DRIPS, P_STREAM, P_WIND};
+static const char *const POOLS_LABEL[4] = {"Place", "Drips", "Stream", "Wind"};
+static int view_knob(int v, int i)
+{
+    if (v == V_PULSE && proj.par[P_PLACE])
+        return POOLS_KNOB[i];
+    return VIEW_KNOB[v][i];
+}
+static const char *knob_label(int v, int i)
+{
+    if (v == V_PULSE && proj.par[P_PLACE])
+        return POOLS_LABEL[i];
+    return KNOB_LABEL[v][i];
+}
 
-/* the screen's colours: the cover of Ambient 1: Music for Airports (1978), as the web app and the site.
- * The map's paper, its ink; the land's greens for the pad (the chord) and the scale, its rivers for the
- * bells; the bass and the pulse in darker inks. Each layer has a pale tint for the shapes at rest. */
-#define K_BG RGB(246, 238, 181)
-#define K_PANEL RGB(255, 251, 224)
-#define K_LINE RGB(208, 214, 150)
-#define K_DIM RGB(112, 106, 58)
-#define K_TEXT RGB(29, 27, 2)
-#define K_ACC RGB(64, 128, 124)          /* the accent: the page, the knob being turned, a message's word */
-#define K_BELL RGB(84, 153, 149)
-#define K_BELL_T RGB(176, 214, 206)
-#define K_PAD RGB(112, 142, 62)
-#define K_PAD_T RGB(208, 220, 146)
-#define K_PULSE RGB(70, 66, 28)
-#define K_PULSE_T RGB(214, 214, 160)
-#define K_BASS RGB(138, 128, 52)
-#define K_BASS_T RGB(222, 218, 160)
-#define K_FROST RGB(60, 132, 160)
-#define K_FROST_T RGB(170, 210, 216)
+
+/* the screen's colours (Shorelines): the North Sea off the Holderness coast after dark. The water's deep
+ * slate for the ground, chalk for the ink, the lighthouse's amber for the accent; sea-glass for the pad
+ * (the chord), foam for the bells, dusk for the bass, curlew brown and sand for the nature layer. Each layer
+ * has a dim tint for the shapes at rest. */
+#define K_BG RGB(13, 23, 32)
+#define K_PANEL RGB(27, 42, 55)
+#define K_LINE RGB(46, 65, 80)
+#define K_DIM RGB(122, 142, 152)
+#define K_TEXT RGB(232, 236, 226)
+#define K_ACC RGB(238, 164, 82)          /* the accent: the page, the knob being turned, a message's word */
+#define K_BELL RGB(138, 200, 218)
+#define K_BELL_T RGB(42, 72, 88)
+#define K_PAD RGB(104, 188, 158)
+#define K_PAD_T RGB(36, 76, 70)
+#define K_PULSE RGB(204, 156, 106)       /* Shorelines: the nature layer (the pulse's place) */
+#define K_PULSE_T RGB(66, 56, 46)
+#define K_BASS RGB(156, 134, 188)
+#define K_BASS_T RGB(54, 48, 74)
+#define K_FROST RGB(206, 232, 244)
+#define K_FROST_T RGB(60, 90, 108)
+#define K_FOAM RGB(196, 222, 228)        /* Shorelines: the waves' crests */
 
 static struct {
     uint8_t view;
@@ -349,6 +367,25 @@ static void button(int b)
 
 /* MIDI in (USB and the TRS jack): channel 1 notes add or remove their note from the scale; clock and
  * start / stop drive the grid */
+/* Shorelines: MIDI CC to the knobs. CC 21..28 are a Novation Launchkey's eight knobs as it ships (any channel):
+ * Pad, Bells, Bass, Sub, Birds (the Pools: Drips), Sea (Stream), Wind, Reverb; the mod wheel (CC 1) is Bright */
+static int cc_param(int cc)
+{
+    const int pools = proj.par[P_PLACE] != 0;
+    switch (cc) {
+    case 1: return P_BRIGHT;
+    case 21: return P_PAD;
+    case 22: return P_BELLS;
+    case 23: return P_BASS;
+    case 24: return P_SUB;
+    case 25: return pools ? P_DRIPS : P_BIRDS;
+    case 26: return pools ? P_STREAM : P_SEA;
+    case 27: return P_WIND;
+    case 28: return P_REVERB;
+    default: return -1;
+    }
+}
+
 static void midi_in(void)
 {
     uint32_t pkt;
@@ -356,8 +393,18 @@ static void midi_in(void)
         uint32_t st = (pkt >> 8) & 0xFFu, n = (pkt >> 16) & 0x7Fu, v = pkt >> 24;
         if (st == 0xF8u || st == 0xFAu || st == 0xFBu || st == 0xFCu)
             en_clock(st == 0xF8u ? EN_CLK_TICK : st == 0xFAu ? EN_CLK_START : st == 0xFBu ? EN_CLK_CONTINUE : EN_CLK_STOP);
-        else if (st == 0x90u && v)
-            toggle_note((int)(n % 12u));
+        else if ((st & 0xF0u) == 0x90u && v) {  /* a key: the scale (Keys in: Scale), or a bell (Play) */
+            if (proj.par[P_KEYSIN])
+                en_bell_play((int)n, (float)v * (1.0f / 127.0f));
+            else
+                toggle_note((int)(n % 12u));
+        } else if ((st & 0xF0u) == 0xB0u) {     /* Shorelines: a controller's knobs (a Launchkey's: CC 21..28) */
+            int k = cc_param((int)n), lo, hi;
+            if (k >= 0) {
+                knob_range(k, &lo, &hi);
+                knob_set(k, lo + ((int)v * (hi - lo) + 63) / 127);
+            }
+        }
     }
 }
 
@@ -454,7 +501,7 @@ static void input(void)
     }
     for (i = 0; i < 4; i++)
         if ((e = plat_enc(EN_K1 + (int)i)) != 0) {
-            turn(EN_K1 + (int)i, VIEW_KNOB[ui.view][i], e);
+            turn(EN_K1 + (int)i, view_knob(ui.view, (int)(i)), e);
             ui.touched = (int8_t)i;
             ui.touch_until = plat_ms() + 1200u;
             ui.act_t = ui.turn_t = plat_ms();
@@ -729,20 +776,22 @@ static void draw_header(void)
     cv_blit(0, 0);
 }
 
-/* the garden: the scale as a ring of twelve, the chord lit in it; the four bell loops around it, each
- * a ring of its steps with its notes on it and its playhead going round; the three pulses on the
- * right, the four layers' levels on the left */
-#define CX 120
-#define CY 84
-static const int32_t LOOP_R[EN_NLOOP] = {36, 43, 50, 57};
-
-static void polar(int32_t cx, int32_t cy, float r, int i, int n, int32_t *x, int32_t *y)
-{
-    float a = (float)i * (FM_TWO_PI / (float)n);  /* step i of n, clockwise from the top */
-    float sx = fm_sinf(a) * r, sy = fm_cosf(a) * r;
-    *x = cx + (int32_t)(sx + (sx < 0.0f ? -0.5f : 0.5f));
-    *y = cy - (int32_t)(sy + (sy < 0.0f ? -0.5f : 0.5f));
-}
+/* Shorelines: the main view is the shore in cross-section, at night.
+ *
+ *   SKY        the chord's name; the moon crossing from east to west as the next chord nears (Drift), standing
+ *              still when frozen; the curlews over it, the wind's streaks when it gusts
+ *   AFTERGLOW  the pad's four voices, four glows along the horizon, each breathing as its voice does
+ *   SEA        the waves, swells rising where they are along the beach and breaking in foam; in the Pools, the
+ *              water stills and each drip's ripple spreads from where it lands
+ *   GROYNE     the scale: twelve posts along the waterline, C at the left. In the scale, a post stands; out of
+ *              it, a stump; the chord's notes lit in sea-glass, the root capped in amber
+ *   UNDERTOW   the bass: a slow swell running along the waterline, as deep as it is loud
+ *   STRAND     the four bell loops: four strandlines of pebbles across the beach, a pebble a note (grains for
+ *              the rests), the foam of the playhead running along each, bright as it rings
+ *   STREAM     in the Pools, the trickle's flecks along the foot of the beach */
+#define HORIZON 50
+#define SHORE 92                                /* the waterline */
+#define STRAND0 106                             /* the first strandline; the others below it */
 
 static const char *chord_now(char *nm)          /* the chord's name, as the garden shows it ("Em7") */
 {
@@ -753,94 +802,183 @@ static const char *chord_now(char *nm)          /* the chord's name, as the gard
     return en_chord_name(pcs, EN_NPAD + 1, nm);
 }
 
-static void draw_ring(void)
+static void ring_aa(float cx, float cy, float r, uint16_t c, uint32_t a)   /* a ring seen low: flattened */
+{
+    int k, n = 8 + (int)(r * 2.0f);
+    for (k = 0; k < n; k++) {
+        float t = (float)k * (FM_TWO_PI / (float)n);
+        px_blend((int32_t)(cx + fm_cosf(t) * r), (int32_t)(cy + fm_sinf(t) * r * 0.3f), c, a);
+    }
+}
+
+static void curlew_glyph(int32_t x, int32_t y, uint16_t c)   /* wings in a shallow V, the long bill curving down */
+{
+    static const int8_t P[][2] = {{-6, -2}, {-5, -1}, {-4, -1}, {-3, 0}, {-2, 0}, {-1, 1}, {0, 1}, {1, 0}, {2, 0},
+                                  {3, -1}, {4, -1}, {5, -2}, {0, 2}, {1, 3}, {2, 4}, {3, 5}, {4, 5}};
+    unsigned k;
+    for (k = 0; k < sizeof P / sizeof P[0]; k++)
+        cv_rect(x + P[k][0], y + P[k][1], 1, 1, c);
+}
+
+static void draw_sky(void)
+{
+    char nm[16];
+    int k;
+    float d = en_drift, mx = 16.0f + d * 208.0f, my = 42.0f - fm_sin_pi(d * FM_PI) * 16.0f;
+    for (k = 0; k < 24; k++) {                  /* the moon's path, faint */
+        float u = (float)k / 23.0f;
+        px_blend(16 + (int32_t)(u * 208.0f), 42 - (int32_t)(fm_sin_pi(u * FM_PI) * 16.0f + 0.5f), K_LINE, 10);
+    }
+    disc(mx, my, 4.5f, en_frozen ? K_FROST : K_TEXT);   /* the moon: the way to the next chord */
+    disc(mx + 1.8f, my - 1.0f, 3.6f, K_BG);    /* a crescent */
+    chord_now(nm);
+    text_c(120, 2, &FONT_B, nm, en_frozen ? K_FROST : K_TEXT);
+    if (en_frozen)
+        cv_text(232 - text_w(&FONT_XS, "held"), 2, &FONT_XS, "held", K_FROST);
+    if (en_gust > 0.0f)                         /* the wind: streaks drifting across */
+        for (k = 0; k < 4; k++) {
+            int32_t len = 6 + (int32_t)(en_gust * 22.0f), y = 18 + k * 7, x;
+            int32_t x0 = (int32_t)((ui.frame * (2u + (uint32_t)k % 2u) + (uint32_t)k * 61u) % 260u) - 20;
+            for (x = 0; x < len; x++)
+                px_blend(x0 + x, y, K_DIM, (uint32_t)(2.0f + 6.0f * en_gust));
+        }
+    for (k = 0; k < EN_NBIRD; k++) {            /* the curlews */
+        float lv = fm_clampf(en_bird_lv[k] * 1.6f, 0.0f, 1.0f), sh = 1.0f - en_pools;
+        int32_t bx = 120 + (int32_t)(en_bird_pan[k] * 90.0f), by = 22 + k * 11 - (int32_t)(lv * 4.0f);
+        uint16_t c = mix(mix(K_PULSE_T, K_PULSE, 7), K_ACC, (int)(lv * 16.0f));
+        if (sh < 0.03f)
+            continue;
+        if (sh < 0.98f)
+            c = mix(K_BG, c, (int)(sh * 16.0f));
+        curlew_glyph(bx, by, c);
+    }
+}
+
+static void draw_afterglow(void)                /* the pad: four glows on the horizon */
+{
+    static const float PX[EN_NPAD] = {-0.55f, -0.18f, 0.18f, 0.55f};
+    int i;
+    for (i = 0; i < EN_NPAD; i++) {
+        float a = fm_clampf(en_pad_amp[i] * (float)proj.par[P_PAD] * 0.016f, 0.0f, 1.0f);
+        int32_t cx = 120 + (int32_t)(PX[i] * 170.0f), x, y, hw = 30, hh = 4 + (int32_t)(a * 12.0f);
+        if (a < 0.02f)
+            continue;
+        for (y = 0; y < hh; y++)
+            for (x = -hw; x <= hw; x += 1) {
+                float fx = (float)x / (float)hw, fy = (float)y / (float)hh, f = (1.0f - fx * fx) * (1.0f - fy);
+                if (f > 0.0f)
+                    px_blend(cx + x, HORIZON - 1 - y, K_PAD, (uint32_t)(f * a * 10.0f));
+            }
+    }
+}
+
+static void draw_sea(void)
+{
+    const float pools = en_pools, shore = 1.0f - pools;
+    int32_t x, y;
+    int k;
+    for (y = HORIZON; y < SHORE; y++)           /* the water, darkening to the shore */
+        cv_rect(0, y, 240, 1, mix(K_BG, K_BELL_T, 6 + (y - HORIZON) * 6 / (SHORE - HORIZON)));
+    cv_rect(0, HORIZON, 240, 1, mix(K_BELL_T, K_BELL, 6));   /* the horizon */
+    if (shore > 0.02f) {
+        uint32_t a = (uint32_t)(shore * 16.0f + 0.5f);
+        for (x = 0; x < 240; x++) {             /* the waves: swells along the beach */
+            float hgt = 0.0f, crest = 0.0f;
+            int32_t top;
+            for (k = 0; k < EN_NWAVE; k++) {
+                float dd = ((float)x - (120.0f + en_wave_pan[k] * 150.0f)) * (1.0f / 34.0f);
+                float g = en_wave_lv[k] / (1.0f + dd * dd);
+                hgt += g;
+                crest = fm_maxf(crest, g);
+            }
+            top = SHORE - 1 - (int32_t)(fm_minf(hgt * 1.4f, 1.0f) * 34.0f);
+            for (y = top + 1; y < SHORE; y++)
+                px_blend(x, y, mix(K_BELL_T, K_BELL, 4 + (SHORE - y) * 7 / 34), a);
+            if (top < SHORE - 1) {
+                px_blend(x, top, crest > 0.45f ? K_FOAM : K_BELL, a);
+                if (crest > 0.45f)
+                    px_blend(x, top - 1, K_FOAM, a / 2u);
+            }
+        }
+    }
+    if (pools > 0.02f) {                        /* the pool: still water, the drips' ripples */
+        uint32_t a = (uint32_t)(pools * 16.0f + 0.5f);
+        for (k = 0; k < EN_NDRIP; k++) {
+            float g = en_drip_glow[k], dx = 120.0f + en_drip_pan[k] * 150.0f;
+            if (g > 0.02f) {
+                float r = 3.0f + (1.0f - g) * 34.0f, al = fm_minf(g * 1.5f, 1.0f) * (float)a;
+                ring_aa(dx, 72.0f, r, K_FOAM, (uint32_t)al);
+                if (r > 9.0f)
+                    ring_aa(dx, 72.0f, r - 8.0f, K_BELL, (uint32_t)(al * 0.7f));
+                if (r > 17.0f)
+                    ring_aa(dx, 72.0f, r - 16.0f, K_BELL, (uint32_t)(al * 0.45f));
+                if (g > 0.8f)                   /* the drop, falling into it */
+                    disc(dx, 72.0f - (g - 0.8f) * 110.0f, 1.3f, K_FOAM);
+            }
+        }
+    }
+}
+
+static void draw_groyne(void)                   /* the scale: twelve posts along the waterline */
 {
     uint32_t abs_pool = pool_abs(), chord = 0;
-    int i, l;
+    int i;
     for (i = 0; i < EN_NPAD; i++)
         chord |= 1u << (en_chord[i] % 12u);
+    for (i = 0; i < 12; i++) {
+        int32_t x = 14 + i * 19, in = (int32_t)(abs_pool >> i & 1u), ch = (int32_t)(chord >> i & 1u);
+        int32_t h = ch ? 20 : in ? 15 : 4;
+        uint16_t c = ch ? mix(K_PAD_T, K_PAD, 8 + q16(en_pad_level) / 2) : in ? K_DIM : K_LINE;
+        cv_round(x - 2, SHORE + 4 - h, 5, h, 2, c);
+        if (i == proj.par[P_ROOT])
+            cv_round(x - 3, SHORE + 2 - h, 7, 4, 2, K_ACC);   /* the root: capped in amber */
+    }
+}
+
+static void draw_undertow(void)                 /* the bass: a swell along the waterline */
+{
+    float amp = fm_clampf(en_bass_level * (float)proj.par[P_BASS] * 0.02f, 0.0f, 1.0f), ph = (float)(ui.frame % 400u) * 0.0025f;
+    int32_t x;
+    if (amp < 0.02f)
+        return;
+    for (x = 0; x < 240; x++) {
+        float y = (float)(SHORE + 6) + fm_sinf(((float)x * (1.0f / 60.0f) + ph) * FM_TWO_PI) * (1.0f + amp * 3.0f);
+        px_blend(x, (int32_t)y, K_BASS, (uint32_t)(4.0f + amp * 10.0f));
+    }
+}
+
+static void draw_strand(void)                   /* the bell loops: four strandlines of pebbles */
+{
+    int l;
+    cv_rect(0, SHORE + 2, 240, 1, mix(K_BG, K_PULSE_T, 10));   /* the wet sand's edge */
     for (l = 0; l < EN_NLOOP; l++) {
         int len = EN_LOOP_LEN[l], s, pos = en_loop_pos[l], g = q16(en_loop_glow[l]);
+        int32_t y = STRAND0 + l * 10;
         for (s = 0; s < len; s++) {
-            int32_t x, y;
-            polar(CX, CY, (float)LOOP_R[l], s, len, &x, &y);
-            if (en_loop_note[l][s] >= 0)
-                cv_disc(x, y, 2, (s == pos && en_playing) ? mix(K_BELL, K_FROST, g / 2) : mix(K_BELL_T, K_BELL, 12));
-            else
-                cv_rect(x, y, 2, 2, K_LINE);
+            int32_t x = 10 + (s * 220) / (len - 1);
+            if (en_loop_note[l][s] >= 0) {
+                if (s == pos && en_playing)
+                    cv_disc(x, y, 2 + g / 8, mix(K_BELL, K_FOAM, g));
+                else
+                    cv_disc(x, y, 2, mix(K_BELL_T, K_BELL, 10 - l));
+            } else {
+                cv_rect(x, y, 1, 1, mix(K_LINE, K_DIM, 4));
+            }
         }
-        if (en_playing) {                        /* the playhead */
-            int32_t x, y;
-            polar(CX, CY, (float)LOOP_R[l], pos, len, &x, &y);
-            cv_disc(x, y, 1 + g / 6, mix(K_DIM, K_BELL, g));
+        if (en_playing && g) {                  /* the foam running ahead along the line */
+            int32_t x0 = 10 + (pos * 220) / (len - 1), x;
+            for (x = 1; x < 14; x++)
+                px_blend(x0 - x, y + 3, K_FOAM, (uint32_t)((g * (14 - x)) / 14));
         }
     }
-    for (i = 0; i < 12; i++) {                  /* the scale: C at the top */
-        int32_t x, y;
-        int in = (int)(abs_pool >> i & 1u), ch = (int)(chord >> i & 1u);
-        polar(CX, CY, 24.0f, i, 12, &x, &y);
-        if (i == proj.par[P_ROOT])
-            cv_disc(x, y, 5, K_TEXT);           /* the root: ringed in ink */
-        if (ch)
-            cv_disc(x, y, 4, mix(K_PAD_T, K_PAD, 6 + q16(en_pad_level) * 10 / 16));
-        else if (in)
-            cv_disc(x, y, 3, mix(K_PAD_T, K_PAD, 7));
-        else
-            cv_disc(x, y, 1, K_LINE);
-    }
-    {   /* the chord's name, in the middle */
-        char nm[16];
-        chord_now(nm);
-        if (text_w(&FONT_B, nm) <= 38)
-            text_c(CX, CY - 8, &FONT_B, nm, en_frozen ? K_FROST : K_TEXT);
-        else
-            text_c(CX, CY - 6, &FONT_XS, nm, en_frozen ? K_FROST : K_TEXT);
-    }
-}
-
-static void draw_meters(void)                    /* left: the four layers */
-{
-    static const uint16_t C[4] = {K_PAD, K_BELL, K_BASS, K_PULSE}, T[4] = {K_PAD_T, K_BELL_T, K_BASS_T, K_PULSE_T};
-    float lv[4], bm = 0.0f, dm = 0.0f;
-    int i;
-    for (i = 0; i < EN_NLOOP; i++)
-        bm = fm_maxf(bm, en_loop_glow[i]);
-    for (i = 0; i < EN_NDRUM; i++)
-        dm = fm_maxf(dm, en_drum_glow[i]);
-    lv[0] = en_pad_level * (float)proj.par[P_PAD] * 0.01f;
-    lv[1] = bm * (float)proj.par[P_BELLS] * 0.01f;
-    lv[2] = en_bass_level * (float)proj.par[P_BASS] * 0.01f;
-    lv[3] = dm * (float)proj.par[P_PULSE] * 0.01f;
-    for (i = 0; i < 4; i++) {
-        int32_t x = 10 + i * 11, h = (int32_t)(fm_clampf(lv[i], 0.0f, 1.0f) * 80.0f + 0.5f);
-        cv_round(x, 46, 7, 86, 3, T[i]);
-        if (h > 0)
-            cv_round(x, 46 + 86 - h - 2, 7, h + 2, 3, C[i]);
-    }
-}
-
-static void draw_pulse(void)                     /* right: the three Euclidean rings */
-{
-    int d;
-    for (d = 0; d < EN_NDRUM; d++) {
-        int32_t cx = 212, cy = 52 + d * 34, s, n = EN_DRUM_N[d];
-        int g = q16(en_drum_glow[d]);
-        uint32_t p = en_drum_pat[d];
-        for (s = 0; s < n; s++) {
-            int32_t x, y;
-            int cur = en_playing && s == en_drum_pos[d];
-            polar(cx, cy, 13.0f, s, n, &x, &y);
-            if ((p >> s & 1u) && en_pulse_rest)   /* sitting a few bars out: faded */
-                cv_disc(x, y, 2, K_LINE);
-            else if (p >> s & 1u)
-                cv_disc(x, y, cur ? 3 : 2, cur ? K_PULSE : mix(K_PULSE_T, K_PULSE, 10));
-            else if (cur)
-                cv_disc(x, y, 1, K_DIM);
-            else
-                cv_rect(x, y, 2, 2, K_LINE);
+    if (en_pools > 0.02f && en_stream_lv > 0.01f) {   /* the trickle, at the foot of the beach */
+        int32_t x;
+        for (x = 0; x < 240; x += 3) {
+            uint32_t ph = (uint32_t)x * 7u + ui.frame;
+            if ((ph / 4u) % 5u == 0u)
+                px_blend(x, MAIN_H - 4 + (int32_t)((ph / 3u) % 3u), K_BELL,
+                         (uint32_t)(fm_minf(en_stream_lv * 2.0f, 1.0f) * en_pools * 16.0f));
         }
-        if (g)
-            cv_disc(cx, cy, 1 + g / 4, mix(K_BG, K_PULSE, g));
     }
 }
 
@@ -856,11 +994,11 @@ static int help_lines(int b, const char *l[HELP_LINES])
     switch (b) {
     case B_HOME: L("THE GARDEN"); L("TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
     case B_ENV: L("THE PAD"); L("LEVEL, SWELL, BRIGHT,"); L("COLOUR"); break;
-    case B_ARP: L("THE BELLS"); L("LEVEL, DENSITY, TONE,"); L("OCTAVE"); break;
-    case B_LFO: L("THE BASS"); L("LEVEL, OCTAVE, GLIDE, FIFTH"); break;
-    case B_SEQ: L("THE PULSE"); L("LEVEL, HITS, SWING, HATS"); break;
+    case B_ARP: L("THE BELLS"); L("LEVEL, DENSITY, TONE,"); L("VOICE: FM, BOWL, TINE"); break;
+    case B_LFO: L("THE BASS"); L("LEVEL, OCTAVE, SUB, FIFTH"); break;
+    case B_SEQ: L("NATURE"); L("PLACE: SHORE OR POOLS"); break;
     case B_FX: L("THE SPACE"); L("ECHO, ECHO TIME, REVERB,"); L("SIZE"); break;
-    case B_GLO: L("SETUP"); L("ROOT, TUNE, MIDI OUT, LIGHTS"); break;
+    case B_GLO: L("SETUP"); L("ROOT, TUNE, MIDI OUT,"); L("KEYS IN: SCALE OR PLAY"); break;
     case B_EDIT: L("THE NEXT CHORD,"); L("ON THE NEXT BAR"); break;
     case B_REC: L("FREEZE: THE CHORD HOLDS"); L(" AND THE REVERB RINGS ON"); L("AGAIN: THAW"); break;
     case B_OCTDN: L("THE BELLS AN OCTAVE DOWN"); L("WITH OCT+, 5 S: UPDATE MODE"); break;
@@ -911,23 +1049,26 @@ static void draw_main(void)
     for (i = 0; i < EN_NDRUM; i++)
         h = hash(h, en_drum_pos[i] | (uint32_t)q16(en_drum_glow[i]) << 8 | en_drum_pat[i] << 13 | (uint32_t)en_pulse_rest << 31);
     h = hash(h, (uint32_t)(en_drift * 40.0f) | (uint32_t)q16(en_pad_level) << 8 | (uint32_t)q16(en_bass_level) << 13);
+    for (i = 0; i < EN_NWAVE; i++)               /* Shorelines: the nature layer */
+        h = hash(h, (uint32_t)(en_wave_lv[i] * 60.0f) | (uint32_t)q16(en_bird_lv[i % EN_NBIRD] * 1.6f) << 8);
+    for (i = 0; i < EN_NDRIP; i++)
+        h = hash(h, (uint32_t)(en_drip_glow[i] * 30.0f));
+    for (i = 0; i < EN_NPAD; i++)
+        h = hash(h, (uint32_t)q16(en_pad_amp[i]));
+    h = hash(h, (uint32_t)(en_bass_level > 0.02f && proj.par[P_BASS] ? ui.frame : 0u));
+    h = hash(h, (uint32_t)(en_pools * 16.0f) | (uint32_t)(en_gust > 0.0f || en_stream_lv > 0.01f ? ui.frame : 0u) << 5);
     for (i = 0; i < 4; i++)
         h = hash(h, (uint32_t)proj.par[i]);
     if (h == ui.sig[1])
         return;
     ui.sig[1] = h;
     cv_begin(240, MAIN_H, K_BG);
-    if (en_frozen) {                             /* the way to the next chord, top right (held: frozen) */
-        cv_text(232 - text_w(&FONT_XS, "held"), 4, &FONT_XS, "held", K_FROST);
-    } else {
-        int32_t w = 30, f = (int32_t)(en_drift * (float)w + 0.5f);
-        cv_round(232 - w, 8, w, 6, 3, K_LINE);
-        if (f > 0)
-            cv_round(232 - w, 8, f < 6 ? 6 : f, 6, 3, K_PAD);
-    }
-    draw_ring();
-    draw_meters();
-    draw_pulse();
+    draw_sky();
+    draw_afterglow();
+    draw_sea();
+    draw_undertow();
+    draw_groyne();
+    draw_strand();
     cv_blit(0, MAIN_Y);
 }
 
@@ -940,7 +1081,7 @@ static void draw_knobs(void)
     uint32_t h = hash(2166136261u, ui.view | (uint32_t)ui.touched << 8), i;
     int now_touch = plat_ms() < ui.touch_until;
     for (i = 0; i < 4; i++)
-        h = hash(h, (uint32_t)knob_get(VIEW_KNOB[ui.view][i]));
+        h = hash(h, (uint32_t)knob_get(view_knob(ui.view, (int)(i))));
     h = hash(h, (uint32_t)now_touch);
     if (h == ui.sig[2])
         return;
@@ -958,7 +1099,7 @@ static void draw_knobs(void)
             cv_round(xd + k * 6, 3, 4, 4, 2, k == ui.view ? K_ACC : K_LINE);
     }
     for (i = 0; i < 4; i++) {
-        int k = VIEW_KNOB[ui.view][i], lo, hi, v, hot = now_touch && ui.touched == (int)i;
+        int k = view_knob(ui.view, (int)(i)), lo, hi, v, hot = now_touch && ui.touched == (int)i;
         int32_t x = (int32_t)i * 60, cx = x + 30;
         char t[16];
         uint16_t bg = hot ? K_PANEL : K_BG, fill = hot ? K_ACC : K_PAD;
@@ -970,7 +1111,7 @@ static void draw_knobs(void)
             cv_round(x + 3, 11, 54, 57, 6, K_PANEL);
         knob_range(k, &lo, &hi);
         v = knob_get(k);
-        caps(t, KNOB_LABEL[ui.view][i], sizeof t);
+        caps(t, knob_label(ui.view, (int)(i)), sizeof t);
         text_c(cx, 12, &FONT_XS, t, hot ? K_TEXT : K_DIM);
         if (k != K_CPU && hi - lo < 6) {         /* a switch: its positions as pips */
             int n = hi - lo + 1, j, pw = n > 4 ? 6 : 9, gap = 3, w0 = n * (pw + gap) - gap;
@@ -1088,9 +1229,9 @@ static void sp_value(int k)
 }
 static void sp_knob(int view, int i)           /* "Swell 60": the name the page gives it, then its value */
 {
-    sp_cat(KNOB_LABEL[view][i]);
+    sp_cat(knob_label(view, (int)(i)));
     sp_cat(" ");
-    sp_value(VIEW_KNOB[view][i]);
+    sp_value(view_knob(view, (int)(i)));
 }
 
 static void sp_chord_q(int root, const char *q)   /* "E minor 7" */
@@ -1242,7 +1383,7 @@ static void sp_snap(void)
 {
     int i;
     for (i = 0; i < 4; i++)
-        sp.val[i] = (int16_t)knob_get(VIEW_KNOB[ui.view][i]);
+        sp.val[i] = (int16_t)knob_get(view_knob(ui.view, (int)(i)));
     sp.view = ui.view;
     sp.help = ui.help;
     sp.ext = en_ext;
@@ -1308,7 +1449,7 @@ static void speak(void)
         return;
     }
     for (i = 0; i < 4; i++) {                         /* a knob turning */
-        int v = knob_get(VIEW_KNOB[ui.view][i]);
+        int v = knob_get(view_knob(ui.view, (int)(i)));
         if (v != sp.val[i]) {
             sp.val[i] = (int16_t)v;
             if (changed < 0)
@@ -1351,7 +1492,7 @@ static void speak_dump(void)
         sp_page(0);
         sp_print("SCREEN", sp_buf);
         for (i = 0; i < 4; i++) {
-            int k = VIEW_KNOB[v][i];
+            int k = view_knob(v, (int)(i));
             knob_range(k, &lo, &hi);
             for (x = lo; x <= hi; x++) {
                 if (k < P_NPARAMS)

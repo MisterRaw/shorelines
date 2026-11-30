@@ -1,4 +1,9 @@
 # help cards and the knobs (X0X's ways): a held button shows its card and then does nothing; SAVE
+# Shorelines: the first piece is Sea Glass; this test was written for Saltmarsh (AMB-1's Garden), the third
+spin PRESET 1
+wait 100
+spin PRESET 1
+wait 100
 # held on goes back to the recipe; a few quick clicks are exact, a quick spin sweeps
 wait 300
 expect par0 60

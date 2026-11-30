@@ -55,6 +55,16 @@ enum {
     P_PADTONE,                                        /* the pad's colour, set by the piece: Rhodes, Voices */
     P_BASSOCT, P_GLIDE, P_FIFTH,                      /* bass: its octave, its glide, how often it leans on the fifth */
     P_SWING, P_HATS,                                  /* pulse: swing, the hats' colour */
+    P_BIRDS, P_WILD, P_CALLS, P_ANSWER,               /* Shorelines, the shore: the curlews' level, how far off the scale,
+                                                         how often they call, how often one answers the other */
+    P_SEA, P_SURF,                                    /* Shorelines: the waves' level, their size */
+    P_PLACE, P_WIND,                                  /* Shorelines: Shore or Pools; the wind over either */
+    P_DRIPS, P_STREAM,                                /* Shorelines, the pools: the drippers' level, the trickle */
+    P_BELLV, P_LEAD, P_SUB,                           /* (P_SUB: Shorelines, the pad's sub-octave) */
+    P_KEYSIN,                                         /* Shorelines: MIDI keys in: 0 change the scale, 1 play the bells
+                                                         (the player's, as Tune and MIDI out: not the piece's) */
+                                     /* Shorelines: the bells' voice (FM, Bowl, Tine); how much the place
+                                                         leads the music (waves turn the chord, curlews are answered) */
     P_NPARAMS
 };
 typedef struct {
@@ -77,6 +87,15 @@ void en_regrow(void);                          /* a new piece: fresh loops, the 
 /* MIDI clock in (as FoMni): ticks drive the 1/16 grid (6 a step) while they keep coming */
 enum { EN_CLK_TICK, EN_CLK_START, EN_CLK_CONTINUE, EN_CLK_STOP };
 void en_clock(int msg);
+
+/* Shorelines: the stems, for a multichannel recording over USB (USB channels 3..10): each layer dry, before the echo
+ * and the plate (those are in the master on 1 and 2). en_stems_on: the app sets it while a computer records; the
+ * render then fills en_stem[frame][ch] for its first EN_STEM_MAX frames, 16-bit at the master's scale */
+#define EN_NSTEM 8                             /* pad L R, bells L R, bass, curlews, water and wind L R */
+#define EN_STEM_MAX 512
+extern volatile int en_stems_on;
+extern int16_t en_stem[EN_STEM_MAX][EN_NSTEM];
+void en_bell_play(int note, float vel);        /* Shorelines: a bell played from MIDI in (Keys in: Play) */
 
 /* the render (audio ISR): n stereo frames, 24-bit in int32; gain Q12 (the MASTER pot) */
 void en_render(int32_t *out_lr, uint32_t n, uint32_t gain_q12);
@@ -102,6 +121,19 @@ extern volatile float en_arc;                  /* the arc, -1 sparse .. +1 full 
 extern volatile uint8_t en_pulse_rest;         /* the pulse is sitting a few bars out */
 extern volatile uint8_t en_pad_note[EN_NPAD];  /* the note each voice sings now (MIDI) */
 extern volatile float en_pad_amp[EN_NPAD];     /* and how loud */
+
+/* Shorelines: the nature layer, for the screen (UI) */
+#define EN_NWAVE 3
+#define EN_NBIRD 2
+#define EN_NDRIP 4
+extern volatile float en_pools;                /* 0 Shore .. 1 Pools (the crossfade) */
+extern volatile float en_wave_lv[EN_NWAVE];    /* each wave's level now, 0..~1 */
+extern volatile float en_wave_pan[EN_NWAVE];
+extern volatile float en_bird_lv[EN_NBIRD];    /* each curlew's voice now, 0..1 */
+extern volatile float en_bird_pan[EN_NBIRD];
+extern volatile float en_drip_glow[EN_NDRIP];  /* 1 as a dripper drips, fading */
+extern volatile float en_drip_pan[EN_NDRIP];
+extern volatile float en_stream_lv, en_gust;   /* the trickle's level, the wind's gust */
 
 /* the pure parts, for the tests and the screen */
 uint32_t en_euclid(int k, int n, int rot);     /* Bjorklund's pattern, as a bitmask (bit 0 = step 0) */

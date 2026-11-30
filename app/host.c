@@ -54,6 +54,25 @@ int app_expect(const char *what, int *got)
 int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, const char *d)
 {
     (void)b, (void)c, (void)d;
+    if (!strcmp(cmd, "pieces")) {                /* pieces: every piece's parameters as left, against its recipe (Shorelines) */
+        int i, k;
+        for (i = 0; i < NPIECES; i++) {
+            int16_t rec[P_NPARAMS];
+            uint16_t pl;
+            const int16_t *v = i == proj.piece ? proj.par : proj.slot[i].par;
+            en_piece(i, rec, &pl);
+            printf("piece %d %s%s:", i, piece_name(i), i == proj.piece ? " (playing)" : "");
+            for (k = 0; k < P_NPARAMS; k++)
+                if (v[k] != rec[k])
+                    printf(" %s %d->%d", en_param_info(k)->name, rec[k], v[k]);
+            printf("\n");
+        }
+        return 1;
+    }
+    if (!strcmp(cmd, "set")) {                   /* set P V: an engine parameter by number (Shorelines, for listening tests) */
+        en_set(atoi(a), atoi(b));
+        return 1;
+    }
     if (!strcmp(cmd, "battery")) {               /* battery N: plat_battery as N (-1..4), "battery off" its own */
         batt_host = (int8_t)(strcmp(a, "off") ? atoi(a) : -2);
         return 1;

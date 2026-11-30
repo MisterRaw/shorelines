@@ -1,9 +1,14 @@
 # the screen reader (fm1-reader, announce.c): a reader listens, and each page, knob, help card, button and
+# Shorelines: the first piece is Sea Glass; this test was written for Saltmarsh (AMB-1's Garden), the third
+spin PRESET 1
+wait 100
+spin PRESET 1
+wait 100
 # chord change is said once, in the screen's own text (the words file says it in full)
 wait 200
 listen
 wait 100
-said Garden page: Tempo 72, Evolve 35, Motion 50, Drift 39 seconds. Piece Garden, D Dorian, growing
+said Garden page: Tempo 72, Evolve 35, Motion 50, Drift 39 seconds. Piece Saltmarsh, D Dorian, growing
 # (the garden follows, queued: the chord, how far to the next, the scale from the root up)
 listen
 where
@@ -11,17 +16,17 @@ said Scale D, E, F, G, A, B, C
 # a page settles before it is said
 tap ENV
 wait 300
-said Pad page: Level 60, Swell 60, Bright 40, Colour Rhodes
+said Pad page: Level 60, Swell 60, Bright 40, Colour Reed
 tap GLO
 wait 300
-said Setup page: Root D, Tune 0, MIDI out On, Lights On
+said Setup page: Root D, Tune 0, MIDI out On, Keys in Scale
 # a knob: its name and value, once it settles
 spin K2 3
 wait 300
 said Tune +3
 spin K4 1
 wait 300
-said Lights Keys
+said Keys in Play
 spin K4 -1
 wait 300
 # SELECT turns the pages
@@ -60,11 +65,11 @@ said MODE Phrygian
 turn ALGO -1
 said MODE Dorian
 turn PRESET 1
-said PIECE Departures, C# Ionian, tempo 60
+said PIECE Rockpool, F Aeolian, tempo 56
 wait 300
 unsaid Level
 turn PRESET -1
-said PIECE Garden, D Dorian, tempo 74
+said PIECE Saltmarsh, D Dorian, tempo 74
 wait 300
 # the buttons' messages, said once
 tap REC
@@ -112,4 +117,4 @@ wait 1000
 said Tempo 74
 # WHERE: everything again
 where
-said Garden page: Tempo 74, Evolve 35, Motion 50, Drift 1 minute 8 seconds. Piece Garden, D Dorian, resting
+said Garden page: Tempo 74, Evolve 35, Motion 50, Drift 1 minute 8 seconds. Piece Saltmarsh, D Dorian, resting
