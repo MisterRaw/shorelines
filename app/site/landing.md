@@ -1,6 +1,6 @@
 # Shorelines
 
-A generative ambient instrument for a shore and its rock pools, by Alan Raw.
+A generative ambient instrument for a shore and its rock pools, by sound artist [Alan Raw](https://alanraw.co.uk/sound-practice/).
 
 **[Open Shorelines in your browser](emu/)**. It works best in Chrome, with headphones.
 
@@ -28,7 +28,7 @@ Shorelines is my response. It is music that plays itself: soft pads and bells, w
 
 ## Tell me what you heard
 
-**[Share your thoughts (about three minutes)](FORM_LINK)**. Taking part is voluntary and anonymous, and nothing is quoted without your permission.
+**[Share your thoughts (about three minutes)](https://docs.google.com/forms/d/e/1FAIpQLScf_r7_LtabvwWSqt5zm0ziqKFlcfb1sy1u348ntN7DT8he_A/viewform)**. Taking part is voluntary and anonymous, and nothing is quoted without your permission.
 
 ## For FM-1 owners
 
