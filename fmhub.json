@@ -1,9 +1,12 @@
 {
   "what": "Generative ambient music for a shore and its rock pools. Pads, bells and a deep bass play themselves while curlews call over the waves, wind crosses the shore, and drips and a stream fill the pools. No beat. Ten channels of USB audio stems and MIDI out for the studio.",
   "author": "Alan Raw",
-  "kinds": ["synth"],
+  "kinds": [
+    "synth"
+  ],
   "play": "https://misterraw.github.io/shorelines/emu/",
   "image": "docs/card.png",
   "color": "#EEA452",
-  "sounds": "none"
+  "sounds": "none",
+  "verify": "hub-af3c7aba"
 }
