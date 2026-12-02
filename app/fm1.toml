@@ -1,6 +1,6 @@
 # Shorelines' build settings (forked from AMB-1) (fm1-base's tools/build.py: ./build.sh)
 name = "SHORELINES"            # the build's files: shorelines.fwsc, shorelines-X.Y.fwsc
-id_prefix = "FM-1_47"          # package identity: dev FM-1_4700, releases FM-1_47XXYYZZ
+id_prefix = "FM-1_7467"        # package identity ("SHOR" on a phone keypad): dev FM-1_746700, releases FM-1_7467XXYYZZ
 usb_manufacturer = "Shorelines"
 usb_product = "Shorelines FM-1"
 ble = false                    # AMB-1 never uses the radio
