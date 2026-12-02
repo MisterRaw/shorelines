@@ -1,10 +1,10 @@
 # Shorelines licensing
 
 Shorelines is free software. As a whole it is distributed under the **GNU General Public License, version 3 only**
-(`GPL-3.0-only`, full text in `COPYING`).
+(`GPL-3.0-only`, full text in `LICENSE`).
 
 It is a fork of AMB-1 by Charles Vestal, which is under the **Mozilla Public License 2.0** (`MPL-2.0`, full text in
-`LICENSE`), file by file. The files that came from AMB-1 keep their MPL-2.0 notices, including the ones Shorelines
+`LICENSE-MPL-2.0`), file by file. The files that came from AMB-1 keep their MPL-2.0 notices, including the ones Shorelines
 changes (`app/app.c`, `app/ui.c`, `app/project.c`, `app/host.c`, `app/dsp/amb.c` and `amb.h`, the tests); the MPL
 allows them to be part of a larger work under the GPL. The files Shorelines adds are GPL-3.0-only:
 
@@ -30,9 +30,9 @@ allows them to be part of a larger work under the GPL. The files Shorelines adds
 ## Trademarks
 
 "Felucca" and "Hügelton Instruments" are names of Hügelton Instruments. "M-VAVE" and "FM-1" are trademarks of their
-respective owners, used here only to say what hardware AMB-1 runs on. AMB-1 is independent firmware; it is not
+respective owners, used here only to say what hardware Shorelines runs on. Shorelines is independent firmware; it is not
 affiliated with, endorsed by or supported by any of them.
 
 ## Radio
 
-AMB-1 never enables the Bluetooth / Wi-Fi radio of the hardware.
+Shorelines never enables the Bluetooth / Wi-Fi radio of the hardware.
